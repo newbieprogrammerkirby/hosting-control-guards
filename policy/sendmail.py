@@ -8,22 +8,18 @@ def sendmail_decision(
         warning_threshold,
         plan_name
 ):
-    cooldown_passed = current_time - limit_hit_time >= reset_window
-
     if account_suspended:
         return ("BLOCKED", "account_suspended")
+
+    cooldown_passed = (current_time - limit_hit_time) >= reset_window
 
     if emails_sent_today >= sendmail_limit and not cooldown_passed:
         return ("BLOCKED", "sendmail_limit")
 
-    if plan_name == "business" or plan_name == "cloud":
-        if emails_sent_today >= sendmail_limit:
-            return ("ALLOWED", "cooldown_passed")
-        return("ALLOWED", "normal")
-
+    if emails_sent_today >= sendmail_limit and cooldown_passed:
+        return ("ALLOWED", "cooldown_passed")
 
     if emails_sent_today >= warning_threshold:
         return ("WARNING", "warning_threshold")
 
     return ("ALLOWED", "normal")
-
