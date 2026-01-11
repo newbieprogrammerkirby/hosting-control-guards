@@ -7,10 +7,12 @@ def login_decision(
     lock_duration,
     warning_threshold
 ):
+
+    lock_passed = (current_time - lock_start_time) >= lock_duration
+
     if account_suspended:
         return ("BLOCKED", "account_suspended")
 
-    lock_passed = (current_time - lock_start_time) >= lock_duration
 
     if login_attempts >= max_attempts and not lock_passed:
         return ("BLOCKED", "login_locked")
