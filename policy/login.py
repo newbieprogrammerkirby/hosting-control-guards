@@ -1,24 +1,24 @@
 def login_decision(
-        current_time,
-        limit_hit_time,
-        reset_window,
-        account_suspended,
-        max_limit,
-        login_attempts,
-        max_attempts
-    loginfailed_count
-
+    max_attempts,
+    login_attempts,
+    account_suspended,
+    lock_start_time,
+    current_time,
+    lock_duration,
+    warning_threshold
 ):
+    if account_suspended:
+        return ("BLOCKED", "account_suspended")
 
-cooldown_passed = (current_time - limit_hit_time) >= reset_window
+    lock_passed = (current_time - lock_start_time) >= lock_duration
 
-if account_suspended:
-    return (BLOCKED, "account_suspended")
+    if login_attempts >= max_attempts and not lock_passed:
+        return ("BLOCKED", "login_locked")
 
-if login_attempts >= max_attempts and not cooldown passed:
-    return (BLOCKED, "max_limit")
+    if login_attempts >= max_attempts and lock_passed:
+        return ("ALLOWED", "lock_expired")
 
-if login_attempts >= max_attempts and cooldown passed:
-    return (ALLOWED, "cooldown_passed")
+    if login_attempts >= warning_threshold:
+        return ("WARNING", "near_lock")
 
-return (ALLOWED, "normal")
+    return ("ALLOWED", "normal")
